@@ -1,7 +1,8 @@
-// lib/screens/agregar_medicamento_screen.dart
+// 📍 lib/screens/agregar_medicamento_screen.dart
+
 import 'package:flutter/material.dart';
 import 'package:medicamentos_flutter/models/medicamento.dart';
-import 'package:medicamentos_flutter/services/api_service.dart';
+import 'package:medicamentos_flutter/services/medicamento_service.dart';
 
 class AgregarMedicamentoScreen extends StatefulWidget {
   const AgregarMedicamentoScreen({super.key});
@@ -11,18 +12,18 @@ class AgregarMedicamentoScreen extends StatefulWidget {
 }
 
 class _AgregarMedicamentoScreenState extends State<AgregarMedicamentoScreen> {
-  final ApiService _apiService = ApiService();
-  final _formKey = GlobalKey<FormState>();
+  // ✅ Usamos MedicamentoService
+  final MedicamentoService _medicamentoService = MedicamentoService();
   
+  final _formKey = GlobalKey<FormState>();
   final TextEditingController _nombreController = TextEditingController();
   final TextEditingController _descripcionController = TextEditingController();
   final TextEditingController _precioController = TextEditingController();
   final TextEditingController _stockController = TextEditingController();
-  
   DateTime? _fechaSeleccionada;
   bool _isLoading = false;
 
-  Future<void> _seleccionarFecha(BuildContext context) async {
+  Future<void> _seleccionarFecha() async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: DateTime.now().add(const Duration(days: 30)),
@@ -41,17 +42,13 @@ class _AgregarMedicamentoScreenState extends State<AgregarMedicamentoScreen> {
         );
       },
     );
-    
     if (picked != null) {
-      setState(() {
-        _fechaSeleccionada = picked;
-      });
+      setState(() => _fechaSeleccionada = picked);
     }
   }
 
   Future<void> _guardarMedicamento() async {
     if (!_formKey.currentState!.validate()) return;
-    
     if (_fechaSeleccionada == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -62,9 +59,7 @@ class _AgregarMedicamentoScreenState extends State<AgregarMedicamentoScreen> {
       return;
     }
 
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
 
     try {
       final medicamento = Medicamento(
@@ -75,7 +70,8 @@ class _AgregarMedicamentoScreenState extends State<AgregarMedicamentoScreen> {
         fechaCaducidad: _fechaSeleccionada!.toIso8601String().split('T').first,
       );
 
-      final success = await _apiService.crearMedicamento(medicamento);
+      // ✅ Llamamos al servicio de medicamento
+      final success = await _medicamentoService.crearMedicamento(medicamento);
       
       if (success && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -99,9 +95,7 @@ class _AgregarMedicamentoScreenState extends State<AgregarMedicamentoScreen> {
       }
     } finally {
       if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
+        setState(() => _isLoading = false);
       }
     }
   }
@@ -147,7 +141,6 @@ class _AgregarMedicamentoScreenState extends State<AgregarMedicamentoScreen> {
                 },
               ),
               const SizedBox(height: 16),
-
               TextFormField(
                 controller: _descripcionController,
                 decoration: InputDecoration(
@@ -161,7 +154,6 @@ class _AgregarMedicamentoScreenState extends State<AgregarMedicamentoScreen> {
                 maxLines: 2,
               ),
               const SizedBox(height: 16),
-
               TextFormField(
                 controller: _precioController,
                 decoration: InputDecoration(
@@ -187,7 +179,6 @@ class _AgregarMedicamentoScreenState extends State<AgregarMedicamentoScreen> {
                 },
               ),
               const SizedBox(height: 16),
-
               TextFormField(
                 controller: _stockController,
                 decoration: InputDecoration(
@@ -213,9 +204,8 @@ class _AgregarMedicamentoScreenState extends State<AgregarMedicamentoScreen> {
                 },
               ),
               const SizedBox(height: 16),
-
               GestureDetector(
-                onTap: () => _seleccionarFecha(context),
+                onTap: _seleccionarFecha,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                   decoration: BoxDecoration(
@@ -245,7 +235,6 @@ class _AgregarMedicamentoScreenState extends State<AgregarMedicamentoScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-
               SizedBox(
                 width: double.infinity,
                 height: 55,

@@ -1,6 +1,8 @@
-// lib/screens/login_screen.dart
+
+// 📍 lib/screens/login_screen.dart
+
 import 'package:flutter/material.dart';
-import 'package:medicamentos_flutter/services/api_service.dart';
+import 'package:medicamentos_flutter/services/usuario_service.dart';
 import 'package:medicamentos_flutter/screens/home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -11,7 +13,9 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final ApiService _apiService = ApiService();
+  // ✅ Usamos UsuarioService
+  final UsuarioService _usuarioService = UsuarioService();
+  
   final TextEditingController _usuarioController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _isLoading = false;
@@ -28,12 +32,11 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
 
     try {
-      final usuario = await _apiService.login(
+      // ✅ Llamamos al servicio de usuario
+      final usuario = await _usuarioService.login(
         _usuarioController.text.trim(),
         _passwordController.text.trim(),
       );
@@ -66,9 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } finally {
       if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
+        setState(() => _isLoading = false);
       }
     }
   }
@@ -101,7 +102,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Logo
                     Container(
                       width: 80,
                       height: 80,
@@ -133,8 +133,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 32),
-
-                    // Campo Usuario
                     TextField(
                       controller: _usuarioController,
                       decoration: InputDecoration(
@@ -150,8 +148,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-
-                    // Campo Contraseña
                     TextField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
@@ -180,8 +176,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       onSubmitted: (_) => _iniciarSesion(),
                     ),
                     const SizedBox(height: 24),
-
-                    // Botón Login
                     SizedBox(
                       width: double.infinity,
                       height: 55,

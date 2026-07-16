@@ -1,10 +1,12 @@
-// lib/screens/home_screen.dart
+// 📍 lib/screens/home_screen.dart
+
 import 'package:flutter/material.dart';
 import 'package:medicamentos_flutter/models/medicamento.dart';
-import 'package:medicamentos_flutter/services/api_service.dart';
+import 'package:medicamentos_flutter/services/medicamento_service.dart';
 import 'package:medicamentos_flutter/screens/agregar_medicamento_screen.dart';
 import 'package:medicamentos_flutter/screens/editar_medicamento_screen.dart';
 import 'package:medicamentos_flutter/screens/login_screen.dart';
+import 'package:medicamentos_flutter/widgets/medicamento_card.dart';
 
 class HomeScreen extends StatefulWidget {
   final String usuario;
@@ -15,7 +17,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final ApiService _apiService = ApiService();
+  // ✅ Usamos MedicamentoService
+  final MedicamentoService _medicamentoService = MedicamentoService();
+  
   List<Medicamento> _medicamentos = [];
   bool _isLoading = true;
   String _error = '';
@@ -33,7 +37,8 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     try {
-      final medicamentos = await _apiService.obtenerMedicamentos();
+      // ✅ Llamamos al servicio de medicamento
+      final medicamentos = await _medicamentoService.obtenerMedicamentos();
       setState(() {
         _medicamentos = medicamentos;
         _isLoading = false;
@@ -69,7 +74,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (confirm != true) return;
 
     try {
-      final success = await _apiService.eliminarMedicamento(id);
+      // ✅ Llamamos al servicio de medicamento
+      final success = await _medicamentoService.eliminarMedicamento(id);
       if (success) {
         _cargarMedicamentos();
         if (mounted) {
@@ -81,20 +87,13 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         }
       } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('❌ No se pudo eliminar el medicamento'),
-              backgroundColor: Colors.orange,
-            ),
-          );
-        }
+        throw Exception('No se pudo eliminar');
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('❌ Error: ${e.toString().replaceFirst('Exception: ', '')}'),
+            content: Text('❌ Error al eliminar: ${e.toString().replaceFirst('Exception: ', '')}'),
             backgroundColor: Colors.red,
           ),
         );
@@ -127,7 +126,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Column(
         children: [
-          // Saludo mejorado
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -137,14 +135,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.withOpacity(0.1),
-                  spreadRadius: 1,
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
             ),
             child: Row(
               children: [
@@ -195,7 +185,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          // Lista de medicamentos mejorada
           Expanded(
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
@@ -246,126 +235,21 @@ class _HomeScreenState extends State<HomeScreen> {
                               itemCount: _medicamentos.length,
                               itemBuilder: (context, index) {
                                 final med = _medicamentos[index];
-                                return Card(
-                                  elevation: 4,
-                                  margin: const EdgeInsets.only(bottom: 12),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(16),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Expanded(
-                                              child: Row(
-                                                children: [
-                                                  Container(
-                                                    padding: const EdgeInsets.all(8),
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.green.shade100,
-                                                      borderRadius: BorderRadius.circular(10),
-                                                    ),
-                                                    child: const Icon(
-                                                      Icons.medication,
-                                                      color: Colors.green,
-                                                      size: 24,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 12),
-                                                  Expanded(
-                                                    child: Column(
-                                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                                      children: [
-                                                        Text(
-                                                          med.nombre,
-                                                          style: const TextStyle(
-                                                            fontSize: 18,
-                                                            fontWeight: FontWeight.bold,
-                                                            color: Colors.black87,
-                                                          ),
-                                                        ),
-                                                        if (med.descripcion.isNotEmpty)
-                                                          Text(
-                                                            med.descripcion,
-                                                            style: TextStyle(
-                                                              fontSize: 14,
-                                                              color: Colors.grey.shade600,
-                                                            ),
-                                                          ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            Row(
-                                              children: [
-                                                IconButton(
-                                                  icon: Icon(Icons.edit, color: Colors.blue.shade700),
-                                                  onPressed: () {
-                                                    Navigator.push(
-                                                      context,
-                                                      MaterialPageRoute(
-                                                        builder: (context) => EditarMedicamentoScreen(
-                                                          medicamento: med,
-                                                        ),
-                                                      ),
-                                                    ).then((_) => _cargarMedicamentos());
-                                                  },
-                                                  tooltip: 'Editar',
-                                                  style: IconButton.styleFrom(
-                                                    backgroundColor: Colors.blue.shade50,
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 4),
-                                                IconButton(
-                                                  icon: Icon(Icons.delete, color: Colors.red.shade700),
-                                                  onPressed: () => _eliminarMedicamento(med.id!),
-                                                  tooltip: 'Eliminar',
-                                                  style: IconButton.styleFrom(
-                                                    backgroundColor: Colors.red.shade50,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
+                                return MedicamentoCard(
+                                  medicamento: med,
+                                  onEdit: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => EditarMedicamentoScreen(
+                                          medicamento: med,
                                         ),
-                                        const Divider(height: 24),
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: _infoItem(
-                                                icon: Icons.attach_money,
-                                                label: 'Precio',
-                                                value: '\$${med.precio.toStringAsFixed(2)}',
-                                                color: Colors.green,
-                                              ),
-                                            ),
-                                            Expanded(
-                                              child: _infoItem(
-                                                icon: Icons.inventory,
-                                                label: 'Stock',
-                                                value: med.stock.toString(),
-                                                color: Colors.orange,
-                                              ),
-                                            ),
-                                            Expanded(
-                                              child: _infoItem(
-                                                icon: Icons.calendar_today,
-                                                label: 'Caduca',
-                                                value: med.fechaFormateada,
-                                                color: Colors.blue,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                                      ),
+                                    ).then((_) => _cargarMedicamentos());
+                                  },
+                                  onDelete: () {
+                                    _eliminarMedicamento(med.id!);
+                                  },
                                 );
                               },
                             ),
@@ -386,39 +270,6 @@ class _HomeScreenState extends State<HomeScreen> {
         child: const Icon(Icons.add),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-    );
-  }
-
-  Widget _infoItem({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: color),
-        const SizedBox(width: 4),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
-              ),
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey.shade800,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

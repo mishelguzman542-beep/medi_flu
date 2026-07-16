@@ -1,7 +1,8 @@
-// lib/screens/editar_medicamento_screen.dart
+// 📍 lib/screens/editar_medicamento_screen.dart
+
 import 'package:flutter/material.dart';
 import 'package:medicamentos_flutter/models/medicamento.dart';
-import 'package:medicamentos_flutter/services/api_service.dart';
+import 'package:medicamentos_flutter/services/medicamento_service.dart';
 
 class EditarMedicamentoScreen extends StatefulWidget {
   final Medicamento medicamento;
@@ -11,15 +12,16 @@ class EditarMedicamentoScreen extends StatefulWidget {
   State<EditarMedicamentoScreen> createState() => _EditarMedicamentoScreenState();
 }
 
+// ✅ CORREGIDO: Nombre correcto con mayúsculas
 class _EditarMedicamentoScreenState extends State<EditarMedicamentoScreen> {
-  final ApiService _apiService = ApiService();
-  final _formKey = GlobalKey<FormState>();
+  // ✅ Usamos MedicamentoService
+  final MedicamentoService _medicamentoService = MedicamentoService();
   
+  final _formKey = GlobalKey<FormState>();
   late TextEditingController _nombreController;
   late TextEditingController _descripcionController;
   late TextEditingController _precioController;
   late TextEditingController _stockController;
-  
   DateTime? _fechaSeleccionada;
   bool _isLoading = false;
 
@@ -30,8 +32,6 @@ class _EditarMedicamentoScreenState extends State<EditarMedicamentoScreen> {
     _descripcionController = TextEditingController(text: widget.medicamento.descripcion);
     _precioController = TextEditingController(text: widget.medicamento.precio.toString());
     _stockController = TextEditingController(text: widget.medicamento.stock.toString());
-    
-    // Parsear fecha
     try {
       _fechaSeleccionada = DateTime.parse(widget.medicamento.fechaCaducidad);
     } catch (e) {
@@ -39,7 +39,7 @@ class _EditarMedicamentoScreenState extends State<EditarMedicamentoScreen> {
     }
   }
 
-  Future<void> _seleccionarFecha(BuildContext context) async {
+  Future<void> _seleccionarFecha() async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: _fechaSeleccionada ?? DateTime.now().add(const Duration(days: 30)),
@@ -93,7 +93,7 @@ class _EditarMedicamentoScreenState extends State<EditarMedicamentoScreen> {
         fechaCaducidad: _fechaSeleccionada!.toIso8601String().split('T').first,
       );
 
-      final success = await _apiService.actualizarMedicamento(
+      final success = await _medicamentoService.actualizarMedicamento(
         widget.medicamento.id!,
         medicamento,
       );
@@ -113,7 +113,7 @@ class _EditarMedicamentoScreenState extends State<EditarMedicamentoScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: ${e.toString().replaceFirst('Exception: ', '')}'),
+            content: Text('❌ Error: ${e.toString().replaceFirst('Exception: ', '')}'),
             backgroundColor: Colors.red,
           ),
         );
@@ -140,7 +140,7 @@ class _EditarMedicamentoScreenState extends State<EditarMedicamentoScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Editar Medicamento'),
+        title: const Text('✏️ Editar Medicamento'),
         backgroundColor: Colors.green.shade700,
         foregroundColor: Colors.white,
       ),
@@ -150,6 +150,9 @@ class _EditarMedicamentoScreenState extends State<EditarMedicamentoScreen> {
           key: _formKey,
           child: ListView(
             children: [
+              // ==========================================
+              // 1. CAMPO: NOMBRE
+              // ==========================================
               TextFormField(
                 controller: _nombreController,
                 decoration: InputDecoration(
@@ -169,6 +172,9 @@ class _EditarMedicamentoScreenState extends State<EditarMedicamentoScreen> {
               ),
               const SizedBox(height: 16),
 
+              // ==========================================
+              // 2. CAMPO: DESCRIPCIÓN
+              // ==========================================
               TextFormField(
                 controller: _descripcionController,
                 decoration: InputDecoration(
@@ -183,6 +189,9 @@ class _EditarMedicamentoScreenState extends State<EditarMedicamentoScreen> {
               ),
               const SizedBox(height: 16),
 
+              // ==========================================
+              // 3. CAMPO: PRECIO
+              // ==========================================
               TextFormField(
                 controller: _precioController,
                 decoration: InputDecoration(
@@ -209,6 +218,9 @@ class _EditarMedicamentoScreenState extends State<EditarMedicamentoScreen> {
               ),
               const SizedBox(height: 16),
 
+              // ==========================================
+              // 4. CAMPO: STOCK
+              // ==========================================
               TextFormField(
                 controller: _stockController,
                 decoration: InputDecoration(
@@ -235,8 +247,11 @@ class _EditarMedicamentoScreenState extends State<EditarMedicamentoScreen> {
               ),
               const SizedBox(height: 16),
 
+              // ==========================================
+              // 5. CAMPO: FECHA DE CADUCIDAD
+              // ==========================================
               GestureDetector(
-                onTap: () => _seleccionarFecha(context),
+                onTap: _seleccionarFecha,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                   decoration: BoxDecoration(
@@ -267,6 +282,9 @@ class _EditarMedicamentoScreenState extends State<EditarMedicamentoScreen> {
               ),
               const SizedBox(height: 24),
 
+              // ==========================================
+              // 6. BOTÓN: ACTUALIZAR
+              // ==========================================
               SizedBox(
                 width: double.infinity,
                 height: 55,
@@ -289,7 +307,7 @@ class _EditarMedicamentoScreenState extends State<EditarMedicamentoScreen> {
                           ),
                         )
                       : const Text(
-                          'Actualizar Medicamento',
+                          '💾 Actualizar Medicamento',
                           style: TextStyle(fontSize: 18),
                         ),
                 ),
